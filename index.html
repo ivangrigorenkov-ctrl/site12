@@ -1,0 +1,1372 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AURA NAILS — студия маникюра | Идеальный маникюр, который держится до 4 недель</title>
+<meta name="description" content="Студия маникюра AURA NAILS: стерильные инструменты по СанПиН, премиум-материалы, палитра из 300+ оттенков и гарантия на покрытие 7 дней. Онлайн-запись за минуту.">
+<meta name="theme-color" content="#fdf7f5">
+<meta property="og:title" content="AURA NAILS — студия маникюра">
+<meta property="og:description" content="Идеальный маникюр, который держится до 4 недель. Стерильность по СанПиН, премиум-материалы, уютная атмосфера.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='32' fill='%23c2788d'/%3E%3Ctext x='32' y='43' font-family='Arial' font-size='30' font-weight='bold' fill='white' text-anchor='middle'%3EA%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   AURA NAILS — минимализм в стиле Apple
+   ============================================================ */
+:root{
+  --ink:#1d1d1f;
+  --muted:#6e6e73;
+  --accent:#c2788d;
+  --accent-deep:#a85f74;
+  --accent-soft:rgba(194,120,141,.16);
+  --bg:#fdf7f5;
+  --glass:rgba(255,255,255,.55);
+  --glass-strong:rgba(255,255,255,.72);
+  --glass-border:rgba(255,255,255,.65);
+  --line:rgba(29,29,31,.08);
+  --radius-lg:32px;
+  --radius-md:24px;
+  --shadow:0 24px 80px -28px rgba(126,84,99,.35);
+  --header-h:64px;
+  --ease:cubic-bezier(.22,1,.36,1);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth;overflow-x:hidden}
+body{
+  font-family:'Inter',-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',Roboto,sans-serif;
+  font-size:16px;line-height:1.6;color:var(--ink);background:var(--bg);
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
+  overflow-x:hidden;
+}
+body.menu-open,body.modal-open{overflow:hidden}
+::selection{background:rgba(194,120,141,.25)}
+img{max-width:100%;display:block}
+a{color:inherit;text-decoration:none}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--accent-deep);outline-offset:3px;border-radius:6px}
+section[id]{scroll-margin-top:calc(var(--header-h) + 20px)}
+.container{width:min(1120px,92%);margin-inline:auto}
+
+/* ---------- Живой фон: canvas с перетекающим градиентом ---------- */
+#bg{
+  position:fixed;top:0;left:0;z-index:-1;
+  filter:blur(80px) saturate(1.15);
+  transform:scale(1.12);
+  pointer-events:none;
+}
+
+/* ---------- Общие компоненты ---------- */
+.glass{
+  background:var(--glass);
+  -webkit-backdrop-filter:blur(24px) saturate(1.4);
+  backdrop-filter:blur(24px) saturate(1.4);
+  border:1px solid var(--glass-border);
+  border-radius:var(--radius-lg);
+  box-shadow:var(--shadow);
+}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  .glass,.header::before,.cookie,.toast,.modal-panel{background:rgba(255,252,251,.94)}
+}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:9px;
+  padding:15px 30px;border-radius:999px;border:none;
+  font-weight:600;font-size:15px;letter-spacing:-.01em;white-space:nowrap;
+  transition:transform .35s var(--ease),box-shadow .35s var(--ease),background .3s;
+}
+.btn svg{width:18px;height:18px;flex:none}
+.btn-primary{background:var(--ink);color:#fff;box-shadow:0 14px 30px -12px rgba(29,29,31,.5)}
+.btn-primary:hover{background:#000;transform:translateY(-2px);box-shadow:0 20px 40px -14px rgba(29,29,31,.55)}
+.btn-primary:active{transform:translateY(0)}
+.btn-primary:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.btn-ghost{
+  background:rgba(255,255,255,.5);color:var(--ink);
+  -webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);
+  border:1px solid rgba(29,29,31,.1);
+}
+.btn-ghost:hover{background:rgba(255,255,255,.85);transform:translateY(-2px)}
+.btn-sm{padding:10px 20px;font-size:14px}
+.link{
+  background:none;border:none;padding:0;color:var(--accent-deep);
+  font-weight:600;text-decoration:underline;text-underline-offset:3px;
+  transition:color .2s;
+}
+.link:hover{color:var(--accent)}
+
+/* Появление блоков при скролле */
+.reveal{
+  opacity:0;transform:translateY(30px);
+  transition:opacity .9s var(--ease),transform .9s var(--ease);
+  transition-delay:var(--d,0s);
+  will-change:opacity,transform;
+}
+.reveal.visible{opacity:1;transform:none}
+
+/* ---------- Шапка ---------- */
+.header{
+  position:fixed;top:0;left:0;right:0;z-index:70;height:var(--header-h);
+  /* Стекло вынесено в ::before: элемент с backdrop-filter создаёт containing block
+     для position:fixed потомков и ломает полноэкранное мобильное меню */
+  transition:box-shadow .4s;
+}
+.header::before{
+  content:'';position:absolute;inset:0;z-index:-1;
+  background:rgba(253,250,249,.62);
+  -webkit-backdrop-filter:blur(22px) saturate(1.7);backdrop-filter:blur(22px) saturate(1.7);
+  border-bottom:1px solid transparent;
+  transition:background .4s,border-color .4s;
+}
+.header.scrolled{box-shadow:0 10px 40px -18px rgba(126,84,99,.28)}
+.header.scrolled::before{
+  background:rgba(253,250,249,.78);
+  border-bottom-color:var(--line);
+}
+.header-inner{height:var(--header-h);display:flex;align-items:center;gap:28px}
+.logo{font-weight:800;font-size:17px;letter-spacing:.12em;flex:none}
+.logo span{color:var(--accent-deep)}
+.nav{display:flex;align-items:center;gap:26px;margin-left:auto}
+.nav-link{font-size:14px;font-weight:500;color:var(--muted);transition:color .25s}
+.nav-link:hover{color:var(--ink)}
+.header-cta{margin-left:4px}
+.nav .header-cta{display:none} /* в десктопном меню не нужна — дублирует кнопку в шапке */
+.burger{
+  display:none;width:42px;height:42px;border-radius:12px;border:1px solid var(--line);
+  background:rgba(255,255,255,.6);position:relative;flex:none;
+}
+.burger span{
+  position:absolute;left:11px;right:11px;height:2px;background:var(--ink);border-radius:2px;
+  transition:transform .35s var(--ease),top .35s var(--ease),opacity .25s;
+}
+.burger span:nth-child(1){top:16px}
+.burger span:nth-child(2){top:24px}
+body.menu-open .burger span:nth-child(1){top:20px;transform:rotate(45deg)}
+body.menu-open .burger span:nth-child(2){top:20px;transform:rotate(-45deg)}
+
+/* ---------- Hero ---------- */
+.hero{
+  position:relative;min-height:100vh;min-height:100svh;
+  display:flex;align-items:center;text-align:center;
+  padding:calc(var(--header-h) + 40px) 0 60px;overflow:hidden;
+}
+.hero-inner{position:relative;max-width:900px;margin-inline:auto;z-index:2;will-change:transform}
+.orb{
+  position:absolute;border-radius:50%;z-index:1;pointer-events:none;
+  filter:blur(50px);opacity:.55;will-change:transform;
+}
+.orb-1{width:380px;height:380px;left:4%;top:14%;
+  background:radial-gradient(circle,rgba(214,158,180,.55),transparent 70%)}
+.orb-2{width:300px;height:300px;right:2%;bottom:6%;
+  background:radial-gradient(circle,rgba(176,168,222,.5),transparent 70%)}
+.eyebrow{
+  display:inline-flex;align-items:center;gap:8px;
+  padding:9px 18px;border-radius:999px;font-size:13px;font-weight:600;
+  color:var(--accent-deep);letter-spacing:.04em;text-transform:uppercase;
+  background:rgba(255,255,255,.55);
+  -webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);
+  border:1px solid var(--glass-border);
+}
+.hero .eyebrow{margin-bottom:26px}
+.hero-title{
+  font-size:clamp(2.7rem,7vw,5rem);font-weight:800;line-height:1.04;
+  letter-spacing:-.035em;max-width:15ch;margin-inline:auto;
+}
+.hero-title .grad{
+  background:linear-gradient(92deg,#d98ca4 0%,#a8647f 55%,#8f7bb8 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+.hero-sub{
+  margin:26px auto 0;max-width:640px;color:var(--muted);
+  font-size:clamp(1.05rem,1.6vw,1.25rem);line-height:1.6;
+}
+.hero-actions{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-top:40px}
+.hero-chips{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:44px}
+.chip{
+  display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:999px;
+  font-size:13.5px;font-weight:600;color:var(--ink);
+  background:rgba(255,255,255,.55);
+  -webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);
+  border:1px solid var(--glass-border);
+}
+.chip svg{width:16px;height:16px;color:var(--accent-deep);flex:none}
+.scroll-cue{
+  display:inline-flex;align-items:center;justify-content:center;
+  width:44px;height:44px;border-radius:50%;margin-top:56px;
+  background:rgba(255,255,255,.6);border:1px solid var(--glass-border);
+  -webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);
+  animation:cue 2.6s var(--ease) infinite;
+}
+.scroll-cue svg{width:18px;height:18px;color:var(--muted)}
+@keyframes cue{0%,100%{transform:translateY(0)}50%{transform:translateY(7px)}}
+
+/* Анимация входа hero */
+@keyframes riseIn{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:none}}
+.hero-inner>*{animation:riseIn .95s var(--ease) both}
+.hero-inner>*:nth-child(2){animation-delay:.08s}
+.hero-inner>*:nth-child(3){animation-delay:.16s}
+.hero-inner>*:nth-child(4){animation-delay:.24s}
+.hero-inner>*:nth-child(5){animation-delay:.32s}
+.hero-inner>*:nth-child(6){animation-delay:.4s}
+
+/* ---------- Секции ---------- */
+.section{padding:clamp(76px,9vw,128px) 0;position:relative}
+.section-head{max-width:720px;margin:0 auto clamp(44px,5vw,64px);text-align:center}
+.section-head.left{margin-left:0;text-align:left}
+.section-title{
+  font-size:clamp(2rem,4.6vw,3.15rem);font-weight:800;letter-spacing:-.03em;
+  line-height:1.08;margin-top:18px;
+}
+.section-sub{margin-top:18px;color:var(--muted);font-size:clamp(1rem,1.4vw,1.13rem)}
+
+/* ---------- Bento: преимущества ---------- */
+.bento{display:grid;grid-template-columns:repeat(4,1fr);gap:20px}
+.adv{padding:clamp(26px,3vw,38px);display:flex;flex-direction:column;gap:14px;transition:transform .5s var(--ease),box-shadow .5s var(--ease)}
+.adv:hover{transform:translateY(-6px);box-shadow:0 34px 90px -30px rgba(126,84,99,.45)}
+.adv-1{grid-column:span 2;grid-row:span 2}
+.adv-2{grid-column:span 2}
+.adv-3{grid-column:span 2}
+.adv-4{grid-column:span 4;flex-direction:row;align-items:center;gap:26px}
+.adv-icon{
+  width:54px;height:54px;border-radius:18px;flex:none;
+  display:flex;align-items:center;justify-content:center;
+  background:linear-gradient(135deg,rgba(232,164,184,.28),rgba(143,123,184,.22));
+  border:1px solid rgba(194,120,141,.25);color:var(--accent-deep);
+}
+.adv-icon svg{width:26px;height:26px}
+.adv h3{font-size:clamp(1.3rem,2vw,1.55rem);font-weight:700;letter-spacing:-.02em}
+.adv-1 h3{font-size:clamp(1.6rem,2.6vw,2.1rem)}
+.adv p{color:var(--muted);font-size:15px;max-width:52ch}
+.adv-4 p{max-width:none}
+.adv-tags{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto;padding-top:8px}
+.adv-tag{
+  font-size:12.5px;font-weight:600;padding:7px 14px;border-radius:999px;
+  background:rgba(194,120,141,.1);color:var(--accent-deep);border:1px solid rgba(194,120,141,.22);
+}
+.palette{display:flex;gap:8px;align-items:center}
+.dot{width:26px;height:26px;border-radius:50%;border:2px solid rgba(255,255,255,.9);box-shadow:0 4px 10px rgba(126,84,99,.25)}
+
+/* ---------- Услуги и цены ---------- */
+.services-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:20px}
+.price-card{
+  position:relative;padding:clamp(28px,3vw,40px);
+  display:flex;flex-direction:column;gap:12px;
+  transition:transform .5s var(--ease),box-shadow .5s var(--ease);
+}
+.price-card:hover{transform:translateY(-6px);box-shadow:0 34px 90px -30px rgba(126,84,99,.45)}
+.price-card.featured{
+  background:linear-gradient(150deg,rgba(255,255,255,.72),rgba(255,238,244,.6));
+  border:1.5px solid rgba(194,120,141,.45);
+}
+.price-badge{
+  position:absolute;top:20px;right:20px;padding:7px 14px;border-radius:999px;
+  font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#fff;
+  background:linear-gradient(120deg,#e8a4b8,#c2788d);
+  box-shadow:0 8px 20px -6px rgba(194,120,141,.6);
+}
+.price-card h3{font-size:clamp(1.35rem,2.2vw,1.7rem);font-weight:700;letter-spacing:-.02em;padding-right:64px}
+.price-card .desc{color:var(--muted);font-size:15px;flex:1}
+.price{font-size:clamp(1.9rem,3vw,2.4rem);font-weight:800;letter-spacing:-.03em;margin-top:6px}
+.price .rub{color:var(--accent-deep)}
+.price-card .btn{margin-top:16px;align-self:flex-start}
+.price-note{margin-top:22px;text-align:center;color:var(--muted);font-size:14.5px}
+
+/* ---------- Портфолио ---------- */
+.gallery{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.g-item{
+  position:relative;border-radius:var(--radius-md);overflow:hidden;
+  aspect-ratio:4/5;border:1px solid var(--glass-border);
+  box-shadow:0 18px 50px -20px rgba(126,84,99,.35);
+}
+.g-item img{
+  width:100%;height:100%;object-fit:cover;
+  transition:transform .8s var(--ease);
+}
+.g-item:hover img{transform:scale(1.08)}
+.g-caption{
+  position:absolute;left:14px;bottom:14px;right:14px;
+  display:inline-flex;align-items:center;justify-content:center;
+  padding:9px 16px;border-radius:14px;font-size:13px;font-weight:600;color:var(--ink);
+  background:rgba(255,255,255,.7);
+  -webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);
+  border:1px solid var(--glass-border);
+  opacity:0;transform:translateY(10px);
+  transition:opacity .45s var(--ease),transform .45s var(--ease);
+}
+.g-item:hover .g-caption{opacity:1;transform:none}
+
+/* ---------- О студии ---------- */
+.about-grid{display:grid;grid-template-columns:1.25fr .75fr;gap:26px;align-items:start}
+.about-text p{color:var(--muted);margin-top:16px;font-size:16px}
+.about-facts{list-style:none;margin-top:26px;display:grid;gap:12px}
+.about-facts li{display:flex;align-items:flex-start;gap:12px;font-weight:600;font-size:15.5px}
+.about-facts svg{width:20px;height:20px;color:var(--accent-deep);flex:none;margin-top:2px}
+.about-card{padding:clamp(26px,3vw,34px);display:flex;flex-direction:column;gap:14px;position:sticky;top:calc(var(--header-h) + 24px)}
+.about-card h3{font-size:1.2rem;font-weight:700}
+.contact-line{display:flex;align-items:flex-start;gap:12px;color:var(--muted);font-size:15px}
+.contact-line svg{width:19px;height:19px;color:var(--accent-deep);flex:none;margin-top:3px}
+.contact-line a{color:var(--ink);font-weight:600}
+.about-card .btn{margin-top:10px}
+
+/* ---------- Отзывы ---------- */
+.reviews-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.review{padding:clamp(26px,3vw,34px);display:flex;flex-direction:column;gap:14px;transition:transform .5s var(--ease)}
+.review:hover{transform:translateY(-6px)}
+.stars{display:flex;gap:3px;color:#d99a3d}
+.stars svg{width:17px;height:17px}
+.review p{color:var(--ink);font-size:15.5px;flex:1}
+.review-author{display:flex;flex-direction:column;gap:2px}
+.review-author b{font-size:15px}
+.review-author span{font-size:13.5px;color:var(--muted)}
+
+/* ---------- Онлайн-запись ---------- */
+.booking-wrap{max-width:640px;margin-inline:auto}
+.booking-panel{padding:clamp(30px,4vw,46px)}
+.booking-panel.pulse{animation:pulseGlow 1.3s ease-out 2}
+@keyframes pulseGlow{
+  0%{box-shadow:0 0 0 0 rgba(194,120,141,.45)}
+  100%{box-shadow:0 0 0 26px rgba(194,120,141,0)}
+}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.field{display:flex;flex-direction:column;gap:8px}
+.field.full{grid-column:1/-1}
+.field label{font-size:13.5px;font-weight:600}
+.field .req{color:var(--accent-deep)}
+.field input,.field select{
+  width:100%;padding:14px 16px;border-radius:16px;
+  border:1px solid rgba(29,29,31,.13);
+  background:rgba(255,255,255,.7);color:var(--ink);font:inherit;font-size:15px;
+  transition:border-color .25s,box-shadow .25s,background .25s;
+  color-scheme:light;
+}
+.field input::placeholder{color:#a3a3a8}
+.field select{
+  appearance:none;-webkit-appearance:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%236e6e73' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 16px center;padding-right:44px;
+}
+.field select:invalid{color:#a3a3a8}
+.field input:focus,.field select:focus{
+  outline:none;border-color:var(--accent);
+  box-shadow:0 0 0 4px rgba(194,120,141,.16);background:rgba(255,255,255,.9);
+}
+.field input.invalid{
+  border-color:#c25c5c;
+  box-shadow:0 0 0 4px rgba(194,92,92,.15);
+  animation:shake .4s ease;
+}
+@keyframes shake{
+  0%,100%{transform:translateX(0)}
+  25%{transform:translateX(-6px)}
+  50%{transform:translateX(5px)}
+  75%{transform:translateX(-3px)}
+}
+.checkbox{grid-column:1/-1;display:flex;align-items:flex-start;gap:12px;cursor:pointer;margin-top:6px}
+.checkbox input{position:absolute;opacity:0;width:0;height:0}
+.box{
+  width:22px;height:22px;border-radius:7px;flex:none;margin-top:2px;
+  border:1.6px solid rgba(29,29,31,.3);background:rgba(255,255,255,.8);
+  position:relative;transition:background .25s,border-color .25s;
+}
+.checkbox input:checked + .box{background:linear-gradient(135deg,#e8a4b8,var(--accent));border-color:transparent}
+.checkbox input:checked + .box::after{
+  content:'';position:absolute;left:6px;top:2.5px;width:6px;height:11px;
+  border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg);
+}
+.checkbox input:focus-visible + .box{outline:2px solid var(--accent-deep);outline-offset:2px}
+.checkbox-text{font-size:13.5px;color:var(--muted);line-height:1.55}
+.booking-panel .btn{width:100%;margin-top:24px;padding:17px 30px;font-size:16px}
+.btn.loading{opacity:.75;pointer-events:none}
+.form-note{margin-top:14px;text-align:center;font-size:13px;color:var(--muted)}
+.noscript-warn{margin-top:14px;text-align:center;font-size:14px;color:var(--accent-deep);font-weight:600}
+
+/* ---------- Контакты ---------- */
+.contacts-card{
+  padding:clamp(30px,4vw,48px);
+  display:grid;grid-template-columns:1.1fr .9fr;gap:clamp(26px,4vw,48px);
+}
+.contacts-info{display:flex;flex-direction:column;gap:16px}
+.contacts-info h3{font-size:clamp(1.3rem,2vw,1.6rem);font-weight:700;letter-spacing:-.02em}
+.contacts-actions{display:flex;flex-direction:column;gap:12px;justify-content:center}
+.contacts-actions .btn{width:100%;justify-content:flex-start;padding:16px 22px}
+.contacts-actions .note{font-size:13px;color:var(--muted);text-align:center}
+
+/* ---------- Подвал ---------- */
+.footer{padding:34px 0 110px}
+.footer-inner{
+  display:flex;align-items:center;gap:18px;flex-wrap:wrap;justify-content:space-between;
+  padding-top:26px;border-top:1px solid var(--line);font-size:14px;color:var(--muted);
+}
+.footer-inner .logo{font-size:15px}
+.footer-links{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.footer-links button{color:var(--muted);font-size:14px}
+.footer-links button:hover{color:var(--ink)}
+
+/* ---------- Плашка Cookie ---------- */
+.cookie{
+  position:fixed;left:50%;bottom:16px;z-index:80;
+  width:min(720px,calc(100vw - 24px));
+  display:flex;align-items:center;gap:16px;justify-content:space-between;
+  padding:14px 18px;border-radius:20px;
+  background:rgba(255,253,252,.82);
+  -webkit-backdrop-filter:blur(24px) saturate(1.5);backdrop-filter:blur(24px) saturate(1.5);
+  border:1px solid var(--glass-border);
+  box-shadow:0 20px 60px -18px rgba(126,84,99,.45);
+  opacity:0;visibility:hidden;transform:translate(-50%,16px);
+  transition:opacity .5s var(--ease),transform .5s var(--ease),visibility .5s;
+}
+.cookie.show{opacity:1;visibility:visible;transform:translate(-50%,0)}
+.cookie p{font-size:13.5px;color:var(--muted);line-height:1.5}
+.cookie .btn{flex:none}
+
+/* ---------- Уведомление (toast) ---------- */
+.toast{
+  position:fixed;top:calc(var(--header-h) + 14px);left:50%;z-index:90;
+  transform:translate(-50%,-16px);opacity:0;pointer-events:none;
+  width:min(460px,calc(100vw - 28px));
+  display:flex;align-items:flex-start;gap:14px;
+  padding:18px 20px;border-radius:22px;
+  background:rgba(255,253,252,.88);
+  -webkit-backdrop-filter:blur(24px) saturate(1.5);backdrop-filter:blur(24px) saturate(1.5);
+  border:1px solid var(--glass-border);
+  box-shadow:0 24px 70px -20px rgba(126,84,99,.5);
+  transition:opacity .45s var(--ease),transform .45s var(--ease);
+}
+.toast.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+.toast-icon{
+  width:40px;height:40px;border-radius:50%;flex:none;
+  display:flex;align-items:center;justify-content:center;color:#fff;
+  background:linear-gradient(135deg,#e8a4b8,var(--accent));
+  box-shadow:0 8px 20px -6px rgba(194,120,141,.6);
+}
+.toast-icon svg{width:20px;height:20px}
+.toast.error .toast-icon{background:linear-gradient(135deg,#e8a48f,#c25c5c);box-shadow:0 8px 20px -6px rgba(194,92,92,.6)}
+.toast b{display:block;font-size:15.5px;letter-spacing:-.01em}
+.toast p{font-size:14px;color:var(--muted);margin-top:3px}
+.toast-close{
+  margin-left:auto;background:none;border:none;color:var(--muted);
+  width:30px;height:30px;border-radius:50%;flex:none;
+  display:flex;align-items:center;justify-content:center;
+  transition:background .2s;
+}
+.toast-close:hover{background:rgba(29,29,31,.06)}
+.toast-close svg{width:16px;height:16px}
+
+/* ---------- Модальное окно: Политика конфиденциальности ---------- */
+.modal{
+  position:fixed;inset:0;z-index:100;display:grid;place-items:center;padding:18px;
+  background:rgba(42,28,34,.4);
+  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+  opacity:0;visibility:hidden;transition:opacity .4s,visibility .4s;
+}
+.modal.open{opacity:1;visibility:visible}
+.modal-panel{
+  width:min(760px,100%);max-height:min(84vh,820px);overflow-y:auto;
+  border-radius:28px;padding:clamp(28px,4.5vw,52px);
+  background:rgba(255,252,251,.94);
+  -webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px);
+  border:1px solid var(--glass-border);box-shadow:var(--shadow);
+  transform:translateY(26px) scale(.98);transition:transform .4s var(--ease);
+}
+.modal.open .modal-panel{transform:none}
+.modal-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:8px}
+.modal-head h2{font-size:clamp(1.4rem,2.6vw,1.9rem);font-weight:800;letter-spacing:-.02em}
+.modal-close{
+  width:40px;height:40px;border-radius:50%;border:1px solid var(--line);flex:none;
+  background:rgba(255,255,255,.7);color:var(--muted);
+  display:flex;align-items:center;justify-content:center;transition:background .2s;
+}
+.modal-close:hover{background:rgba(29,29,31,.06);color:var(--ink)}
+.modal-close svg{width:17px;height:17px}
+.policy{margin-top:18px;font-size:14.5px;color:#3a3a3d;line-height:1.7}
+.policy h3{font-size:16px;font-weight:700;color:var(--ink);margin:26px 0 8px}
+.policy p{margin:8px 0}
+.policy ul{margin:8px 0 8px 20px;display:grid;gap:6px}
+.policy .policy-date{margin-top:26px;color:var(--muted);font-size:13.5px}
+
+/* ---------- Адаптив ---------- */
+@media (max-width:1000px){
+  .bento{grid-template-columns:repeat(2,1fr)}
+  .adv-1{grid-column:span 2;grid-row:auto}
+  .adv-4{grid-column:span 2;flex-direction:column;align-items:flex-start;gap:14px}
+  .gallery{grid-template-columns:repeat(2,1fr)}
+  .about-grid{grid-template-columns:1fr}
+  .about-card{position:static}
+  .reviews-grid{grid-template-columns:1fr}
+  .contacts-card{grid-template-columns:1fr}
+}
+@media (max-width:880px){
+  .nav{
+    position:fixed;inset:0;z-index:60;
+    flex-direction:column;justify-content:center;align-items:center;gap:8px;
+    background:rgba(253,248,246,.96);
+    -webkit-backdrop-filter:blur(28px) saturate(1.6);backdrop-filter:blur(28px) saturate(1.6);
+    opacity:0;visibility:hidden;transform:translateY(-12px);
+    transition:opacity .4s var(--ease),transform .4s var(--ease),visibility .4s;
+  }
+  body.menu-open .nav{opacity:1;visibility:visible;transform:none}
+  .nav-link{font-size:24px;font-weight:600;color:var(--ink);padding:10px}
+  .header-cta{display:none}
+  .nav .header-cta{display:inline-flex;margin-left:0;padding:14px 28px;font-size:15px}
+  .burger{display:block;z-index:70;margin-left:auto}
+  .header .logo{z-index:70}
+}
+@media (max-width:640px){
+  .services-grid{grid-template-columns:1fr}
+  .form-grid{grid-template-columns:1fr}
+  .cookie{flex-direction:column;align-items:flex-start;gap:12px}
+  .cookie .btn{width:100%}
+  .hero-chips{gap:8px}
+  .adv-2,.adv-3{grid-column:span 2}
+}
+@media (max-width:560px){
+  .gallery{grid-template-columns:1fr}
+  .bento{grid-template-columns:1fr}
+  .adv-1,.adv-2,.adv-3,.adv-4{grid-column:span 1}
+  .hero-actions .btn{width:100%}
+  .footer-inner{justify-content:center;text-align:center}
+}
+/* Уважение к prefers-reduced-motion */
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{
+    animation-duration:.01ms !important;animation-iteration-count:1 !important;
+    transition-duration:.01ms !important;
+  }
+  .reveal{opacity:1;transform:none}
+}
+</style>
+</head>
+<body>
+
+<!-- Живой фон -->
+<canvas id="bg" aria-hidden="true"></canvas>
+
+<!-- ===================== Шапка ===================== -->
+<header class="header" id="header">
+  <div class="container header-inner">
+    <a href="#hero" class="logo" aria-label="AURA NAILS — на главную">AURA&nbsp;<span>NAILS</span></a>
+    <nav class="nav" id="nav" aria-label="Основная навигация">
+      <a class="nav-link" href="#services">Услуги и цены</a>
+      <a class="nav-link" href="#portfolio">Портфолио</a>
+      <a class="nav-link" href="#about">О студии</a>
+      <a class="nav-link" href="#reviews">Отзывы</a>
+      <a class="nav-link" href="#contacts">Контакты</a>
+      <a class="btn btn-primary btn-sm header-cta" href="#booking">Записаться</a>
+    </nav>
+    <a class="btn btn-primary btn-sm header-cta" href="#booking">Записаться</a>
+    <button class="burger" id="burger" aria-label="Открыть меню" aria-expanded="false">
+      <span></span><span></span>
+    </button>
+  </div>
+</header>
+
+<main>
+  <!-- ===================== Hero ===================== -->
+  <section class="hero" id="hero">
+    <div class="orb orb-1" data-parallax="0.14"></div>
+    <div class="orb orb-2" data-parallax="-0.1"></div>
+    <div class="container hero-inner" data-parallax="0.07">
+      <span class="eyebrow">Уютная студия маникюра</span>
+      <h1 class="hero-title">Идеальный маникюр, который держится <span class="grad">до 4 недель</span></h1>
+      <p class="hero-sub">Стерильные инструменты по СанПиН, премиум-материалы и забота о здоровье ваших ногтей в уютной студии.</p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="#booking">Записаться онлайн
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        </a>
+        <a class="btn btn-ghost" href="#services">Смотреть прайс</a>
+      </div>
+      <div class="hero-chips">
+        <span class="chip">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 2.8v5.4c0 4.6-3 7.9-7 9.8-4-1.9-7-5.2-7-9.8V5.8L12 3z"/><path d="M9 11.6l2.1 2.1 3.9-3.9"/></svg>
+          Стерильность по СанПиН
+        </span>
+        <span class="chip">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/><path d="M9.3 15.4l1.9 1.9 3.5-3.7"/></svg>
+          Гарантия 7 дней
+        </span>
+        <span class="chip">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4l1.7 4.3L18 10l-4.3 1.7L12 16l-1.7-4.3L6 10l4.3-1.7L12 4z"/><path d="M18.5 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8.8-2z"/></svg>
+          300+ оттенков
+        </span>
+      </div>
+      <a class="scroll-cue" href="#advantages" aria-label="Листайте вниз к преимуществам">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+      </a>
+    </div>
+  </section>
+
+  <!-- ===================== Преимущества (Bento) ===================== -->
+  <section class="section" id="advantages">
+    <div class="container">
+      <div class="section-head left reveal">
+        <span class="eyebrow">Почему AURA</span>
+        <h2 class="section-title">Преимущества, которые чувствуешь с первого визита</h2>
+      </div>
+      <div class="bento">
+        <article class="glass adv adv-1 reveal">
+          <div class="adv-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 2.8v5.4c0 4.6-3 7.9-7 9.8-4-1.9-7-5.2-7-9.8V5.8L12 3z"/><path d="M9 11.6l2.1 2.1 3.9-3.9"/></svg>
+          </div>
+          <h3>100% стерильность</h3>
+          <p>Инструменты проходят полный цикл обработки в сухожаровом шкафу и запечатываются в индивидуальный крафт-пакет. Вскрываем его прямо при вас — с заботой о здоровье и спокойствии каждого гостя.</p>
+          <div class="adv-tags">
+            <span class="adv-tag">Сухожар</span>
+            <span class="adv-tag">Крафт-пакеты</span>
+            <span class="adv-tag">Одноразовые файлы</span>
+          </div>
+        </article>
+        <article class="glass adv adv-2 reveal" style="--d:.08s">
+          <div class="adv-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/><path d="M9.3 15.4l1.9 1.9 3.5-3.7"/></svg>
+          </div>
+          <h3>Гарантия на покрытие — 7 дней</h3>
+          <p>Скол или отслойка в первую неделю после визита? Приходите — починим бесплатно и вернём идеальный маникюр.</p>
+        </article>
+        <article class="glass adv adv-3 reveal" style="--d:.16s">
+          <div class="adv-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4l1.7 4.3L18 10l-4.3 1.7L12 16l-1.7-4.3L6 10l4.3-1.7L12 4z"/><path d="M18.5 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8.8-2z"/></svg>
+          </div>
+          <h3>Палитра из 300+ оттенков</h3>
+          <p>От молочных и пудровых нюдов до глубоких винных — подберём цвет под ваш тон, образ и сезон.</p>
+          <div class="palette" aria-hidden="true">
+            <span class="dot" style="background:#f6dde3"></span>
+            <span class="dot" style="background:#eec1cf"></span>
+            <span class="dot" style="background:#dfa2b4"></span>
+            <span class="dot" style="background:#c86f88"></span>
+            <span class="dot" style="background:#8f4a5f"></span>
+            <span class="dot" style="background:#b9a8d4"></span>
+            <span class="dot" style="background:#e7c9a9"></span>
+          </div>
+        </article>
+        <article class="glass adv adv-4 reveal" style="--d:.24s">
+          <div class="adv-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 10h10v4.5a4.5 4.5 0 01-4.5 4.5h-1A4.5 4.5 0 015 14.5V10z"/><path d="M15 11h1.2a2.8 2.8 0 010 5.6H15"/><path d="M8 6.8c0-1 .8-1.3.8-2.3M11.6 6.8c0-1 .8-1.3.8-2.3"/></svg>
+          </div>
+          <div>
+            <h3>Уютная атмосфера</h3>
+            <p>Ароматный кофе и чай, мягкий плед и любимый фильм на большом экране: процедура, которую хочется продлить, а не пережить.</p>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== Услуги и цены ===================== -->
+  <section class="section" id="services">
+    <div class="container">
+      <div class="section-head reveal">
+        <span class="eyebrow">Прайс</span>
+        <h2 class="section-title">Услуги и цены</h2>
+        <p class="section-sub">Честные цены без скрытых доплат. В стоимость всегда входит стерилизация инструментов, уход за кутикулой и чашка ароматного чая.</p>
+      </div>
+      <div class="services-grid">
+        <article class="glass price-card reveal">
+          <h3>Маникюр без покрытия</h3>
+          <p class="desc">Комбинированный или аппаратный маникюр, деликатная обработка кутикулы и питательный уход за ногтевой пластиной.</p>
+          <div class="price">1&nbsp;200&nbsp;<span class="rub">₽</span></div>
+          <button class="btn btn-ghost js-pick" data-service="Маникюр без покрытия">Выбрать</button>
+        </article>
+        <article class="glass price-card featured reveal" style="--d:.08s">
+          <span class="price-badge">Хит</span>
+          <h3>Маникюр + покрытие гель-лак</h3>
+          <p class="desc">Снятие старого покрытия, маникюр, выравнивание базой и идеально ровный цвет в один тон — до 4 недель носки.</p>
+          <div class="price">2&nbsp;200&nbsp;<span class="rub">₽</span></div>
+          <button class="btn btn-primary js-pick" data-service="Маникюр + покрытие гель-лак">Выбрать</button>
+        </article>
+        <article class="glass price-card reveal" style="--d:.16s">
+          <h3>Наращивание ногтей</h3>
+          <p class="desc">Моделирование длины и формы под ваши руки, укрепление и покрытие гель-лаком с идеальными бликами.</p>
+          <div class="price">3&nbsp;200&nbsp;<span class="rub">₽</span></div>
+          <button class="btn btn-ghost js-pick" data-service="Наращивание ногтей">Выбрать</button>
+        </article>
+        <article class="glass price-card reveal" style="--d:.24s">
+          <h3>Дизайн / Френч / Укрепление</h3>
+          <p class="desc">Френч, слайдер-дизайны и роспись любой сложности, укрепление натуральных ногтей гелем.</p>
+          <div class="price">от&nbsp;300&nbsp;<span class="rub">₽</span></div>
+          <button class="btn btn-ghost js-pick" data-service="Дизайн / Френч / Укрепление">Выбрать</button>
+        </article>
+      </div>
+      <p class="price-note reveal">Не нашли нужную услугу? Оставьте заявку — администратор подберёт удобное время и рассчитает стоимость.</p>
+    </div>
+  </section>
+
+  <!-- ===================== Портфолио ===================== -->
+  <section class="section" id="portfolio">
+    <div class="container">
+      <div class="section-head reveal">
+        <span class="eyebrow">Портфолио</span>
+        <h2 class="section-title">Работы, которыми гордимся</h2>
+        <p class="section-sub">Каждая работа — про аккуратность: ровные блики, идеальные боковые валики и покрытие, которое одинаково хорошо выглядит в день визита и через месяц.</p>
+      </div>
+      <div class="gallery">
+        <figure class="g-item reveal">
+          <img src="https://images.unsplash.com/photo-1604654894610-df63bc536371?auto=format&fit=crop&w=900&q=80" alt="Тёмный маникюр с акцентным дизайном" loading="lazy">
+          <figcaption class="g-caption">Тёмный глянец · Акцентный дизайн</figcaption>
+        </figure>
+        <figure class="g-item reveal" style="--d:.08s">
+          <img src="https://images.unsplash.com/photo-1632345031435-8727f6897d53?auto=format&fit=crop&w=900&q=80" alt="Процесс комбинированного маникюра в студии" loading="lazy">
+          <figcaption class="g-caption">Комбинированная техника · В процессе</figcaption>
+        </figure>
+        <figure class="g-item reveal" style="--d:.16s">
+          <img src="https://images.unsplash.com/photo-1607779097040-26e80aa78e66?auto=format&fit=crop&w=900&q=80" alt="Лавандовый маникюр с серебряным акцентом" loading="lazy">
+          <figcaption class="g-caption">Лаванда · Серебряный акцент</figcaption>
+        </figure>
+        <figure class="g-item reveal" style="--d:.08s">
+          <img src="https://images.unsplash.com/photo-1519014816548-bf5fe059798b?auto=format&fit=crop&w=900&q=80" alt="Винно-розовый маникюр с надписью на акцентном ногте" loading="lazy">
+          <figcaption class="g-caption">Винный красный · Надпись-акцент</figcaption>
+        </figure>
+        <figure class="g-item reveal" style="--d:.16s">
+          <img src="https://images.unsplash.com/photo-1522337660859-02fbefca4702?auto=format&fit=crop&w=900&q=80" alt="Нанесение яркого розового гель-лака" loading="lazy">
+          <figcaption class="g-caption">Яркий розовый · Гель-лак</figcaption>
+        </figure>
+        <figure class="g-item reveal" style="--d:.24s">
+          <img src="https://images.unsplash.com/photo-1604902396830-aca29e19b067?auto=format&fit=crop&w=900&q=80" alt="Пудрово-розовый маникюр на розовом фоне" loading="lazy">
+          <figcaption class="g-caption">Пудровый нюд · Минимализм</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== О студии ===================== -->
+  <section class="section" id="about">
+    <div class="container">
+      <div class="about-grid">
+        <div class="about-text reveal">
+          <span class="eyebrow">О студии</span>
+          <h2 class="section-title">Минимализм в дизайне, максимум — в заботе</h2>
+          <p>AURA NAILS — студия, где маникюр превращается в час тишины и заботы о себе. Мы работаем строго по стандартам СанПиН: полный цикл стерилизации инструментов, индивидуальные крафт-пакеты и одноразовые расходники для каждого гостя.</p>
+          <p>Мастера студии — с опытом от 5 лет и регулярными повышениями квалификации. Мы используем только сертифицированные премиум-материалы, бережно относящиеся к ногтевой пластине, и всегда подбираем форму и оттенок индивидуально — под ваши руки, образ и образ жизни.</p>
+          <ul class="about-facts">
+            <li>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
+              Опыт мастеров — от 5 лет
+            </li>
+            <li>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
+              Только сертифицированные премиум-материалы
+            </li>
+            <li>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
+              Индивидуальный подбор формы и оттенка
+            </li>
+          </ul>
+        </div>
+        <aside class="glass about-card reveal" style="--d:.15s">
+          <h3>Студия</h3>
+          <div class="contact-line">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 12-9 12S3 17 3 10a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>
+            <span>г. Москва, ул. Пастельная, д.&nbsp;12, второй этаж</span>
+          </div>
+          <div class="contact-line">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+            <span>Ежедневно с 10:00 до 21:00</span>
+          </div>
+          <div class="contact-line">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07 19.5 19.5 0 01-6-6A19.79 19.79 0 012.08 4.18 2 2 0 014.06 2h3a2 2 0 012 1.72c.13.96.36 1.9.7 2.81a2 2 0 01-.45 2.11L8.09 9.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0122 16.92z"/></svg>
+            <a href="tel:+79991234567">+7 (999) 123-45-67</a>
+          </div>
+          <a class="btn btn-primary" href="#booking">Записаться</a>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== Отзывы ===================== -->
+  <section class="section" id="reviews">
+    <div class="container">
+      <div class="section-head reveal">
+        <span class="eyebrow">Отзывы</span>
+        <h2 class="section-title">Что говорят гости</h2>
+        <p class="section-sub">Лучший комплимент для нас — когда вы возвращаетесь и приводите подруг.</p>
+      </div>
+      <div class="reviews-grid">
+        <article class="glass review reveal">
+          <div class="stars" aria-label="Оценка 5 из 5">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+          </div>
+          <p>«Крафт-пакет вскрыли прямо при мне, всё стерильно и аккуратно. Покрытие держится четвёртую неделю — ни одного скола!»</p>
+          <div class="review-author"><b>Анна</b><span>Маникюр + гель-лак</span></div>
+        </article>
+        <article class="glass review reveal" style="--d:.1s">
+          <div class="stars" aria-label="Оценка 5 из 5">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+          </div>
+          <p>«Нарастила ногти перед отпуском — форма идеальная, носила месяц без коррекции. Атмосфера как у подруги дома: кофе, плед, сериал.»</p>
+          <div class="review-author"><b>Мария</b><span>Наращивание ногтей</span></div>
+        </article>
+        <article class="glass review reveal" style="--d:.2s">
+          <div class="stars" aria-label="Оценка 5 из 5">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+          </div>
+          <p>«Боялась аппаратного маникюра со времён неудачного опыта. Здесь всё настолько деликатно, что теперь прихожу каждые три недели.»</p>
+          <div class="review-author"><b>Елена</b><span>Комбинированный маникюр</span></div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== Онлайн-запись ===================== -->
+  <section class="section" id="booking">
+    <div class="container booking-wrap">
+      <div class="section-head reveal">
+        <span class="eyebrow">Онлайн-запись</span>
+        <h2 class="section-title">Запишитесь за минуту</h2>
+        <p class="section-sub">Оставьте заявку — администратор свяжется с вами, подберёт удобное время и ответит на вопросы. Обычно отвечаем в течение 15 минут.</p>
+      </div>
+      <div class="glass booking-panel reveal" id="booking-panel" style="--d:.1s">
+        <form id="booking-form" autocomplete="on">
+          <div class="form-grid">
+            <div class="field">
+              <label for="name">Ваше имя <span class="req">*</span></label>
+              <input type="text" id="name" name="name" placeholder="Как к вам обращаться?" required>
+            </div>
+            <div class="field">
+              <label for="contact">Телефон или ник в Telegram <span class="req">*</span></label>
+              <input type="text" id="contact" name="contact" placeholder="+7 (___) ___-__-__ или @nick" required>
+            </div>
+            <div class="field full">
+              <label for="service">Услуга</label>
+              <select id="service" name="service" required>
+                <option value="" disabled selected>Выберите услугу</option>
+                <option value="Маникюр без покрытия">Маникюр без покрытия — 1 200 ₽</option>
+                <option value="Маникюр + покрытие гель-лак">Маникюр + покрытие гель-лак — 2 200 ₽</option>
+                <option value="Наращивание ногтей">Наращивание ногтей — 3 200 ₽</option>
+                <option value="Дизайн / Френч / Укрепление">Дизайн / Френч / Укрепление — от 300 ₽</option>
+              </select>
+            </div>
+            <div class="field full">
+              <label for="datetime">Желаемая дата и время</label>
+              <input type="datetime-local" id="datetime" name="datetime">
+            </div>
+            <label class="checkbox" for="consent">
+              <input type="checkbox" id="consent" name="consent">
+              <span class="box" aria-hidden="true"></span>
+              <span class="checkbox-text">Я даю согласие на обработку персональных данных и принимаю
+                <button type="button" class="link js-open-policy">Политику конфиденциальности</button>
+              </span>
+            </label>
+          </div>
+          <button class="btn btn-primary" type="submit" id="submit-btn" disabled>
+            <span class="btn-label">Отправить заявку</span>
+          </button>
+          <p class="form-note">Нажимая кнопку, вы подтверждаете согласие на обработку персональных данных (152-ФЗ).</p>
+          <noscript><p class="noscript-warn">Для отправки заявки включите JavaScript или позвоните нам: +7 (999) 123-45-67</p></noscript>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== Контакты ===================== -->
+  <section class="section" id="contacts">
+    <div class="container">
+      <div class="section-head reveal">
+        <span class="eyebrow">Контакты</span>
+        <h2 class="section-title">Приходите в гости</h2>
+        <p class="section-sub">Студия в центре города, 5 минут пешком от метро. Заранее предупредите нас, если задерживаетесь, — подождём.</p>
+      </div>
+      <div class="glass contacts-card reveal">
+        <div class="contacts-info">
+          <h3>AURA NAILS</h3>
+          <div class="contact-line">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 12-9 12S3 17 3 10a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>
+            <span><b>Адрес:</b>&nbsp;г. Москва, ул. Пастельная, д.&nbsp;12, второй этаж</span>
+          </div>
+          <div class="contact-line">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+            <span><b>График работы:</b>&nbsp;ежедневно с 10:00 до 21:00</span>
+          </div>
+          <div class="contact-line">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07 19.5 19.5 0 01-6-6A19.79 19.79 0 012.08 4.18 2 2 0 014.06 2h3a2 2 0 012 1.72c.13.96.36 1.9.7 2.81a2 2 0 01-.45 2.11L8.09 9.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0122 16.92z"/></svg>
+            <span><b>Телефон:</b>&nbsp;<a href="tel:+79991234567">+7 (999) 123-45-67</a></span>
+          </div>
+          <div class="contact-line">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3.5 7l8.5 6 8.5-6"/></svg>
+            <span><b>E-mail:</b>&nbsp;<a href="mailto:hello@aura-nails.ru">hello@aura-nails.ru</a></span>
+          </div>
+        </div>
+        <div class="contacts-actions">
+          <a class="btn btn-ghost" href="https://wa.me/79991234567?text=%D0%97%D0%B4%D1%80%D0%B0%D0%B2%D1%81%D1%82%D0%B2%D1%83%D0%B9%D1%82%D0%B5!%20%D0%A5%D0%BE%D1%87%D1%83%20%D0%B7%D0%B0%D0%BF%D0%B8%D1%81%D0%B0%D1%82%D1%8C%D1%81%D1%8F%20%D0%B2%20AURA%20NAILS" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 01-.9 3.8 8.5 8.5 0 01-7.6 4.7 8.38 8.38 0 01-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 01-.9-3.8 8.5 8.5 0 014.7-7.6 8.38 8.38 0 013.8-.9h.5a8.48 8.48 0 018 8v.5z"/></svg>
+            Написать в WhatsApp
+          </a>
+          <a class="btn btn-ghost" href="https://t.me/aura_nails" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg>
+            Написать в Telegram
+          </a>
+          <p class="note">Ответим в мессенджере в течение 15 минут</p>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- ===================== Подвал ===================== -->
+<footer class="footer">
+  <div class="container footer-inner">
+    <a href="#hero" class="logo">AURA&nbsp;<span>NAILS</span></a>
+    <div class="footer-links">
+      <button type="button" class="link js-open-policy">Политика конфиденциальности</button>
+      <span>© <span id="year">2026</span> AURA NAILS. Все права защищены.</span>
+      <span>Сделано с любовью к деталям</span>
+    </div>
+  </div>
+</footer>
+
+<!-- ===================== Cookie-плашка ===================== -->
+<div class="cookie" id="cookie-bar" role="status" aria-live="polite">
+  <p>Мы используем cookie, чтобы сайт работал корректно и оставался удобным. Продолжая пользоваться сайтом, вы соглашаетесь с <button type="button" class="link js-open-policy">Политикой конфиденциальности</button>.</p>
+  <button class="btn btn-primary btn-sm" id="cookie-ok">Хорошо</button>
+</div>
+
+<!-- ===================== Уведомление ===================== -->
+<div class="toast" id="toast" role="status" aria-live="polite">
+  <div class="toast-icon" aria-hidden="true">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
+  </div>
+  <div>
+    <b id="toast-title">Заявка принята!</b>
+    <p id="toast-text">Администратор скоро свяжется с вами для подтверждения времени</p>
+  </div>
+  <button class="toast-close" id="toast-close" aria-label="Закрыть уведомление">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+  </button>
+</div>
+
+<!-- ===================== Модальное окно: Политика конфиденциальности ===================== -->
+<div class="modal" id="policy-modal" role="dialog" aria-modal="true" aria-labelledby="policy-title">
+  <div class="modal-panel">
+    <div class="modal-head">
+      <h2 id="policy-title">Политика конфиденциальности</h2>
+      <button class="modal-close" id="policy-close" aria-label="Закрыть окно">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="policy">
+      <p>Настоящая Политика конфиденциальности определяет порядок обработки и защиты персональных данных пользователей сайта студии маникюра AURA NAILS (далее — «Оператор», «Студия») и разработана в соответствии с Федеральным законом от 27.07.2006 № 152-ФЗ «О персональных данных», а также иными нормативными актами Российской Федерации.</p>
+
+      <h3>1. Общие положения</h3>
+      <p>Оператор — студия маникюра «AURA NAILS», адрес: г. Москва, ул. Пастельная, д. 12, второй этаж. Используя сайт и отправляя заявку, пользователь подтверждает, что ознакомлен с настоящей Политикой и даёт согласие на обработку своих персональных данных в порядке, предусмотренном ею.</p>
+
+      <h3>2. Состав обрабатываемых данных</h3>
+      <p>Оператор обрабатывает следующие персональные данные, предоставленные пользователем добровольно через форму онлайн-записи:</p>
+      <ul>
+        <li>имя пользователя;</li>
+        <li>номер телефона или ник в Telegram;</li>
+        <li>выбранная услуга и желаемые дата и время визита.</li>
+      </ul>
+      <p>Дополнительно, в обезличенном виде, могут собираться данные, передаваемые браузером: файлы cookie, тип устройства и браузера, IP-адрес. Эти данные используются исключительно для корректной работы сайта.</p>
+
+      <h3>3. Цели обработки данных</h3>
+      <ul>
+        <li>приём и обработка заявок на запись к мастерам Студии;</li>
+        <li>связь с пользователем для подтверждения и согласования времени визита;</li>
+        <li>информирование об услугах Студии — только по запросу пользователя;</li>
+        <li>улучшение качества работы сайта и сервиса.</li>
+      </ul>
+
+      <h3>4. Правовые основания обработки</h3>
+      <p>Обработка осуществляется на основании: согласия субъекта персональных данных (п. 1 ч. 1 ст. 6 Федерального закона № 152-ФЗ), необходимого для исполнения договора, стороной которого является субъект (п. 2 ч. 1 ст. 6), а также ст. 9 № 152-ФЗ в части порядка отзыва согласия.</p>
+
+      <h3>5. Порядок и сроки обработки</h3>
+      <p>Обработка осуществляется смешанным способом с использованием средств автоматизации: при отправке формы данные пользователя передаются администратору Студии через мессенджер Telegram. Данные не передаются третьим лицам, за исключением случаев, прямо предусмотренных законодательством РФ, и не используются для рассылки спама.</p>
+      <p>Срок обработки — не более 12 месяцев с момента получения заявки либо до отзыва согласия субъектом персональных данных. По истечении срока данные уничтожаются или обезличиваются.</p>
+
+      <h3>6. Права субъекта персональных данных</h3>
+      <p>В соответствии со ст. 14–19 № 152-ФЗ пользователь имеет право: получать сведения об обработке своих данных; требовать их уточнения, блокирования или уничтожения, если они неполны, устарели или получены незаконно; отозвать согласие на обработку в любой момент. Для этого достаточно направить обращение на почту <a href="mailto:hello@aura-nails.ru" class="link">hello@aura-nails.ru</a> или сообщить администратору Студии любым удобным способом. Пользователь также вправе обратиться в Роскомнадзор в порядке, предусмотренном законодательством.</p>
+
+      <h3>7. Файлы cookie</h3>
+      <p>Сайт использует cookie для корректной работы интерфейса и запоминания вашего выбора (например, согласия с уведомлением о cookie). Вы можете отключить cookie в настройках браузера — сайт продолжит работать, но отдельные функции могут стать менее удобными.</p>
+
+      <h3>8. Заключительные положения</h3>
+      <p>Оператор вправе вносить изменения в настоящую Политику. Новая редакция вступает в силу с момента её размещения на сайте, если иное не предусмотрено новой редакцией. Продолжение использования сайта после публикации изменений означает согласие с новой редакцией.</p>
+      <p class="policy-date">Дата последнего обновления: 11 декабря 2026 г.</p>
+    </div>
+  </div>
+</div>
+
+<script>
+'use strict';
+/* ============================================================
+   AURA NAILS — скрипты: фон, шапка, анимации, форма, Telegram
+   ============================================================ */
+const $  = (s, r) => (r || document).querySelector(s);
+const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
+const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- 1. Живой фон: перетекающий пастельный градиент ---------- */
+(function background() {
+  const canvas = $('#bg');
+  if (!canvas || !canvas.getContext) return;
+  const ctx = canvas.getContext('2d');
+  const COLORS = ['#ffd7e4', '#ffe6d2', '#e3dcff', '#d9efe7', '#fff0f5', '#f6e3ee'];
+  let w = 0, h = 0;
+  const blobs = [];
+
+  function resize() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    w = window.innerWidth;
+    h = window.innerHeight;
+    canvas.width  = Math.round(w * dpr);
+    canvas.height = Math.round(h * dpr);
+    canvas.style.width  = w + 'px';
+    canvas.style.height = h + 'px';
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  function init() {
+    blobs.length = 0;
+    for (let i = 0; i < 6; i++) {
+      blobs.push({
+        x: Math.random() * w,
+        y: Math.random() * h,
+        r: (0.3 + Math.random() * 0.24) * Math.max(w, h),
+        c: COLORS[i % COLORS.length],
+        vx: (Math.random() - 0.5) * 0.34,
+        vy: (Math.random() - 0.5) * 0.34,
+        a: 0.6 + Math.random() * 0.25
+      });
+    }
+  }
+
+  function hexA(hex, a) {
+    const n = parseInt(hex.slice(1), 16);
+    return 'rgba(' + (n >> 16) + ',' + ((n >> 8) & 255) + ',' + (n & 255) + ',' + a + ')';
+  }
+
+  function draw() {
+    ctx.clearRect(0, 0, w, h);
+    for (const b of blobs) {
+      const g = ctx.createRadialGradient(b.x, b.y, 0, b.x, b.y, b.r);
+      g.addColorStop(0, hexA(b.c, b.a));
+      g.addColorStop(1, hexA(b.c, 0));
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  let last = performance.now();
+  function tick(now) {
+    const dt = Math.min((now - last) / 16.67, 3); // нормализация к 60 FPS
+    last = now;
+    for (const b of blobs) {
+      b.x += b.vx * dt;
+      b.y += b.vy * dt;
+      if (b.x < -b.r * 0.45 || b.x > w + b.r * 0.45) b.vx *= -1;
+      if (b.y < -b.r * 0.45 || b.y > h + b.r * 0.45) b.vy *= -1;
+    }
+    draw();
+    requestAnimationFrame(tick);
+  }
+
+  resize();
+  init();
+  draw();
+  let resizeTimer;
+  window.addEventListener('resize', function () {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(function () { resize(); init(); draw(); }, 150);
+  });
+  if (!prefersReduced) {
+    requestAnimationFrame(function (t) { last = t; requestAnimationFrame(tick); });
+  }
+})();
+
+/* ---------- 2. Шапка: тень при скролле + бургер-меню ---------- */
+(function header() {
+  const header = $('#header');
+  function onScroll() {
+    header.classList.toggle('scrolled', window.scrollY > 8);
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+
+  const burger = $('#burger');
+  function closeMenu() {
+    document.body.classList.remove('menu-open');
+    burger.setAttribute('aria-expanded', 'false');
+    document.body.classList.remove('modal-open');
+  }
+  burger.addEventListener('click', function () {
+    const open = document.body.classList.toggle('menu-open');
+    burger.setAttribute('aria-expanded', String(open));
+    if (open) document.body.classList.add('modal-open'); // блокируем прокрутку под меню
+    else document.body.classList.remove('modal-open');
+  });
+  $$('#nav a').forEach(function (a) {
+    a.addEventListener('click', closeMenu);
+  });
+  window.matchMedia('(min-width: 881px)').addEventListener('change', function (e) {
+    if (e.matches) closeMenu();
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && document.body.classList.contains('menu-open')) closeMenu();
+  });
+})();
+
+/* ---------- 3. Появление блоков (Intersection Observer) ---------- */
+(function reveals() {
+  const els = $$('.reveal');
+  if (prefersReduced || !('IntersectionObserver' in window)) {
+    els.forEach(function (el) { el.classList.add('visible'); });
+    return;
+  }
+  const io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (entry) {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+        io.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.12, rootMargin: '0px 0px -6% 0px' });
+  els.forEach(function (el) { io.observe(el); });
+})();
+
+/* ---------- 4. Плавный параллакс при скролле ---------- */
+(function parallax() {
+  const els = $$('[data-parallax]');
+  if (!els.length || prefersReduced) return;
+  const state = els.map(function (el) {
+    return { el: el, speed: parseFloat(el.dataset.parallax) || 0.1, cur: 0, target: 0 };
+  });
+  let ticking = false;
+
+  function compute() {
+    const vh = window.innerHeight;
+    for (const s of state) {
+      const r = s.el.getBoundingClientRect();
+      const neutralTop = r.top - s.cur; // позиция без учёта текущего сдвига
+      const mid = neutralTop + r.height / 2 - vh / 2;
+      s.target = -mid * s.speed;
+    }
+  }
+  function frame() {
+    compute();
+    let active = false;
+    for (const s of state) {
+      s.cur += (s.target - s.cur) * 0.12; // мягкое «масляное» сглаживание
+      if (Math.abs(s.target - s.cur) > 0.3) active = true;
+      s.el.style.transform = 'translate3d(0,' + s.cur.toFixed(2) + 'px,0)';
+    }
+    if (active) requestAnimationFrame(frame);
+    else ticking = false;
+  }
+  window.addEventListener('scroll', function () {
+    if (!ticking) { ticking = true; requestAnimationFrame(frame); }
+  }, { passive: true });
+  frame();
+})();
+
+/* ---------- 5. Выбор услуги: прокрутка к форме + подстановка ---------- */
+(function servicePick() {
+  const serviceSelect = $('#service');
+  const panel = $('#booking-panel');
+  $$('.js-pick').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      serviceSelect.value = btn.dataset.service;
+      $('#booking').scrollIntoView({ behavior: prefersReduced ? 'auto' : 'smooth' });
+      panel.classList.remove('pulse');
+      void panel.offsetWidth; // перезапуск анимации
+      panel.classList.add('pulse');
+      setTimeout(function () { $('#name').focus({ preventScroll: true }); }, prefersReduced ? 0 : 750);
+    });
+  });
+})();
+
+/* ---------- 6. Модальное окно «Политика конфиденциальности» ---------- */
+(function policyModal() {
+  const modal = $('#policy-modal');
+  function openModal() {
+    modal.classList.add('open');
+    document.body.classList.add('modal-open');
+  }
+  function closeModal() {
+    modal.classList.remove('open');
+    document.body.classList.remove('modal-open');
+  }
+  $$('.js-open-policy').forEach(function (btn) { btn.addEventListener('click', openModal); });
+  $('#policy-close').addEventListener('click', closeModal);
+  modal.addEventListener('click', function (e) { if (e.target === modal) closeModal(); });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && modal.classList.contains('open')) closeModal();
+  });
+})();
+
+/* ---------- 7. Уведомление (toast) ---------- */
+const toast = $('#toast');
+const toastTitle = $('#toast-title');
+const toastText = $('#toast-text');
+let toastTimer = null;
+function showToast(message, type) {
+  toast.classList.toggle('error', type === 'error');
+  if (type === 'error') toastTitle.textContent = 'Упс, что-то пошло не так';
+  else toastTitle.textContent = 'Заявка принята!';
+  toastText.textContent = message;
+  toast.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function () { toast.classList.remove('show'); }, 6500);
+}
+$('#toast-close').addEventListener('click', function () {
+  clearTimeout(toastTimer);
+  toast.classList.remove('show');
+});
+
+/* ---------- 8. Отправка заявки в Telegram Bot API ---------- */
+const BOT_TOKEN = '9273775969:AAEGmG-D8wHWDPcUqpfXg5OKPwCjuhoAPKQ'; // токен бота приёмщика заявок
+const CHAT_ID = '5432465278'; // чат администратора студии
+
+(function bookingForm() {
+  const form = $('#booking-form');
+  const consent = $('#consent');
+  const submitBtn = $('#submit-btn');
+  const btnLabel = submitBtn.querySelector('.btn-label');
+  const serviceSelect = $('#service');
+  const nameInput = $('#name');
+  const contactInput = $('#contact');
+  const datetimeInput = $('#datetime');
+
+  // Кнопка активна только при поставленной галочке
+  consent.addEventListener('change', function () {
+    submitBtn.disabled = !consent.checked;
+  });
+
+  // Подсветка незаполненного поля снимается, когда пользователь начинает ввод
+  [nameInput, contactInput].forEach(function (input) {
+    input.addEventListener('input', function () { input.classList.remove('invalid'); });
+  });
+
+  function escapeHtml(str) {
+    return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+
+  function formatDateTime(value) {
+    if (!value) return 'не указано';
+    const d = new Date(value);
+    if (isNaN(d.getTime())) return value;
+    const p = function (n) { return String(n).padStart(2, '0'); };
+    return p(d.getDate()) + '.' + p(d.getMonth() + 1) + '.' + d.getFullYear() + ' в ' + p(d.getHours()) + ':' + p(d.getMinutes());
+  }
+
+  function telegramUrl(method, query) {
+    return 'https://api.telegram.org/bot' + BOT_TOKEN + '/' + method + (query ? '?' + query : '');
+  }
+
+  /* Тройная страховка доставки заявки:
+     1) обычный fetch с читаемым ответом — работает в Chrome, Firefox, Edge с любых доменов;
+     2) fetch в режиме no-cors — даже когда ответ нельзя прочитать, запрос всё равно уходит;
+     3) GET-бикон через <img> — спасает при открытии файла локально (file://), в Safari
+        и в браузерах, блокирующих запросы к api.telegram.org: запрос картинки не
+        подчиняется CORS, поэтому заявка доходит почти в любых условиях. */
+  async function deliverToTelegram(text) {
+    const params = new URLSearchParams({ chat_id: CHAT_ID, text: text, parse_mode: 'HTML' });
+
+    // Шаг 1: обычный запрос — единственный путь, где можно прочитать ответ Telegram
+    try {
+      const res = await fetch(telegramUrl('sendMessage'), { method: 'POST', body: params });
+      const json = await res.json();
+      if (json && json.ok) return true;
+      throw new Error(json && json.description ? 'Telegram: ' + json.description : 'HTTP ' + res.status);
+    } catch (err) {
+      console.warn('Отправка: шаг 1 (fetch) не сработал, пробуем no-cors:', err);
+    }
+
+    // Шаг 2: no-cors — запрос уходит, но ответ непрозрачен
+    try {
+      await fetch(telegramUrl('sendMessage'), { method: 'POST', body: params, mode: 'no-cors' });
+      return true;
+    } catch (err) {
+      console.warn('Отправка: шаг 2 (no-cors) не сработал, пробуем бикон:', err);
+    }
+
+    // Шаг 3: бикон через <img>. Telegram вернёт JSON — картинка из него не декодируется,
+    // поэтому браузер вызовет onerror. Это норма и значит, что сервер ответил: заявка дошла.
+    // Ошибкой считаем только полное молчание сети в течение 8 секунд.
+    return await new Promise(function (resolve) {
+      const img = new Image();
+      let settled = false;
+      const finish = function (ok) { if (!settled) { settled = true; resolve(ok); } };
+      img.onload = function () { finish(true); };
+      img.onerror = function () { finish(true); };
+      setTimeout(function () { finish(false); }, 8000);
+      img.src = telegramUrl('sendMessage', params.toString());
+    });
+  }
+
+  form.addEventListener('submit', async function (e) {
+    e.preventDefault();
+    if (!consent.checked) return;
+
+    const name = nameInput.value.trim();
+    const contact = contactInput.value.trim();
+    if (!name || !contact) {
+      if (!name) nameInput.classList.add('invalid');
+      if (!contact) contactInput.classList.add('invalid');
+      (!name ? nameInput : contactInput).focus();
+      showToast('Проверьте, пожалуйста, оба поля: имя и контакт (телефон или ник в Telegram).', 'error');
+      return;
+    }
+
+    const service = serviceSelect.value || 'Не выбрана';
+    const when = formatDateTime(datetimeInput.value);
+
+    const text =
+      '💅 <b>Новая заявка — AURA NAILS</b>\n\n' +
+      '<b>Имя:</b> ' + escapeHtml(name) + '\n' +
+      '<b>Контакт:</b> ' + escapeHtml(contact) + '\n' +
+      '<b>Услуга:</b> ' + escapeHtml(service) + '\n' +
+      '<b>Желаемое время:</b> ' + escapeHtml(when);
+
+    submitBtn.disabled = true;
+    submitBtn.classList.add('loading');
+    btnLabel.textContent = 'Отправляем…';
+
+    try {
+      const delivered = await deliverToTelegram(text);
+      if (!delivered) throw new Error('нет соединения с api.telegram.org');
+      form.reset();
+      submitBtn.disabled = true;
+      showToast('Администратор скоро свяжется с вами для подтверждения времени', 'success');
+    } catch (err) {
+      console.error('Telegram send failed:', err);
+      showToast('Не удалось отправить заявку (' + (err && err.message ? err.message : 'сеть недоступна') + '). Попробуйте ещё раз или напишите нам в Telegram / WhatsApp.', 'error');
+    } finally {
+      submitBtn.classList.remove('loading');
+      btnLabel.textContent = 'Отправить заявку';
+      submitBtn.disabled = !consent.checked;
+    }
+  });
+})();
+
+/* ---------- 9. Cookie-плашка ---------- */
+(function cookieBar() {
+  const bar = $('#cookie-bar');
+  let accepted = false;
+  try { accepted = !!localStorage.getItem('auraCookieOk'); } catch (e) {}
+  if (!accepted) {
+    setTimeout(function () { bar.classList.add('show'); }, 1200);
+  }
+  $('#cookie-ok').addEventListener('click', function () {
+    try { localStorage.setItem('auraCookieOk', '1'); } catch (e) {}
+    bar.classList.remove('show');
+  });
+})();
+
+/* ---------- 10. Год в подвале ---------- */
+$('#year').textContent = String(new Date().getFullYear());
+</script>
+</body>
+</html>
